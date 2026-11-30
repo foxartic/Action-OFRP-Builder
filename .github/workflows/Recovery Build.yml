@@ -147,10 +147,12 @@ jobs:
         OUT=out/target/product/${{ github.event.inputs.DEVICE_NAME }}
         lunch ${{ github.event.inputs.MAKEFILE_NAME }}-eng && make clean && \
           mkdir -p "$OUT" && \
-          cp "${{ github.event.inputs.DEVICE_PATH }}/kernel" "$OUT/kernel" && \
+          KERNEL="${{ github.event.inputs.DEVICE_PATH }}/prebuilt/zImage" && \
+          [ -s "$KERNEL" ] || KERNEL="${{ github.event.inputs.DEVICE_PATH }}/kernel" && \
+          cp "$KERNEL" "$OUT/kernel" && \
+          sha256sum "$OUT/kernel" && \
           mka adbd ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-      continue-on-error: true
 
     - name: Verify recovery image was built
       run: |

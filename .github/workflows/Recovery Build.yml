@@ -145,10 +145,10 @@ jobs:
         # source file, not a ninja target. The device tree ships the fixed
         # prebuilt kernel, so stage it after `make clean` and before ninja.
         OUT=out/target/product/${{ github.event.inputs.DEVICE_NAME }}
+        KERNEL="${{ github.event.inputs.DEVICE_PATH }}/prebuilt/zImage"
+        [ -s "$KERNEL" ] || KERNEL="${{ github.event.inputs.DEVICE_PATH }}/kernel"
         lunch ${{ github.event.inputs.MAKEFILE_NAME }}-eng && make clean && \
           mkdir -p "$OUT" && \
-          KERNEL="${{ github.event.inputs.DEVICE_PATH }}/prebuilt/zImage" && \
-          [ -s "$KERNEL" ] || KERNEL="${{ github.event.inputs.DEVICE_PATH }}/kernel" && \
           cp "$KERNEL" "$OUT/kernel" && \
           sha256sum "$OUT/kernel" && \
           mka adbd ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)

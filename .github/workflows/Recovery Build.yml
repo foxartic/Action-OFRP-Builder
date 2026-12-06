@@ -147,6 +147,13 @@ jobs:
         OUT=out/target/product/${{ github.event.inputs.DEVICE_NAME }}
         KERNEL="${{ github.event.inputs.DEVICE_PATH }}/prebuilt/zImage"
         [ -s "$KERNEL" ] || KERNEL="${{ github.event.inputs.DEVICE_PATH }}/kernel"
+        [ -s "$KERNEL" ] || KERNEL="${{ github.event.inputs.DEVICE_PATH }}/zImage"
+        if [ ! -s "$KERNEL" ]; then
+          echo "ERROR: no prebuilt kernel found under ${{ github.event.inputs.DEVICE_PATH }}"
+          ls -la "${{ github.event.inputs.DEVICE_PATH }}" || true
+          exit 1
+        fi
+        echo "Using kernel: $KERNEL"
         lunch ${{ github.event.inputs.MAKEFILE_NAME }}-eng && make clean && \
           mkdir -p "$OUT" && \
           cp "$KERNEL" "$OUT/kernel" && \
